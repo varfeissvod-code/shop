@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Просмотр экрана</title>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>body{margin:0;background:#111;color:#eee;font-family:system-ui,sans-serif;text-align:center}
+video{width:100%;height:80vh;background:#000}button{font:inherit;padding:14px 20px;margin:8px;border:0;border-radius:12px;background:#5865f2;color:#fff}</style>
+</head>
+<body>
+<video id="v" autoplay playsinline controls></video>
+<div><button id="join">Подключиться</button><button id="mic" hidden>Выключить микрофон</button></div>
+<div id="status"></div>
+<script>
+const $ = id => document.getElementById(id), room = location.hash.slice(1);
+let peer;
+$("join").onclick = async () => {
+  let audio;
+  try{ audio = await navigator.mediaDevices.getUserMedia({audio: true}); }
+  catch(e){ $("status").textContent = "Нужен доступ к микрофону"; return; }
+  const canvas = document.createElement("canvas"); canvas.width = canvas.height = 16;
+  const x = canvas.getContext("2d");
+  setInterval(() => x.fillRect(0, 0, 16, 16), 1000);
+  const local = new MediaStream([...audio.getAudioTracks(), ...canvas.captureStream(1).getVideoTracks()]);
+  $("join").hidden = true; $("mic").hidden = false;
+  $("mic").onclick = () => {
+    const t = audio.getAudioTracks()[0]; t.enabled = !t.enabled;
+    $("mic").textContent = t.enabled ? "Выключить микрофон" : "Включить микрофон";
+  };
+  $("status").textContent = "Подключаюсь…";
+  peer = new Peer();
+  peer.on("open", () => {
+    const call = peer.call("scr-" + room, local);
+    call.on("stream", s => { $("v").srcObject = s; $("status").textContent = ""; });
+    call.on("close", () => $("status").textContent = "Показ окончен");
+  });
+  peer.on("error", e => {
+    $("status").textContent = e.type === "peer-unavailable" ? "Показ ещё не начат. Обновите страницу позже." : "Ошибка: " + e.type;
+  });
+};
+</script>
+</body>
+</html>
