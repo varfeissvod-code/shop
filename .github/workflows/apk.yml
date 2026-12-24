@@ -1,10 +1,5 @@
-name: APK
-on:
-  workflow_dispatch:
-  push:
-    paths: [app.zip, .github/workflows/apk.yml]
-permissions:
-  contents: write
+name: Build APK
+on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,8 +11,11 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.9"
-      - run: unzip -o app.zip -d proj && cd proj && gradle assembleDebug --no-daemon
-      - run: gh release create "apk-${{ github.run_number }}" proj/app/build/outputs/apk/debug/app-debug.apk --title "APK ${{ github.run_number }}" --notes "Сборка"
-        env:
-          GH_TOKEN: ${{ github.token }}
+          gradle-version: '8.9'
+      - run: unzip -o app-v2.zip -d project
+      - run: gradle -p project assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: project/app/build/outputs/apk/debug/*.apk
+          
