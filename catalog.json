@@ -1,0 +1,9 @@
+{
+  "currency": "₽",
+  "items": [
+    {"id": "s1", "type": "service", "name": "Консультация", "desc": "30 минут", "price": 1000},
+    {"id": "s2", "type": "service", "name": "Выезд мастера", "desc": "Диагностика на месте", "price": 1500},
+    {"id": "p1", "type": "product", "name": "Товар 1", "desc": "Описание товара", "price": 500},
+    {"id": "p2", "type": "product", "name": "Товар 2", "desc": "Описание товара", "price": 900}
+  ]
+}
